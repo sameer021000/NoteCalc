@@ -51,10 +51,8 @@ public class MenuBulkActionsHelper {
         boolean hasSelection = !selectedRecords.isEmpty();
 
         if (btnBudgetedCategory != null) {
-            btnBudgetedCategory.setVisibility(hasSelection ? View.GONE : View.VISIBLE);
-        }
-        if (sepBudgetedCategory != null) {
-            sepBudgetedCategory.setVisibility(hasSelection ? View.GONE : View.VISIBLE);
+            btnBudgetedCategory.setAlpha(hasSelection ? 0.4f : 1.0f);
+            btnBudgetedCategory.setEnabled(!hasSelection);
         }
 
         if (btnExport != null) {
