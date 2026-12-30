@@ -28,6 +28,8 @@ public class MenuBulkActionsHelper {
         popupWindow.setElevation(8.0f);
 
         View btnFilter = popupView.findViewById(R.id.btn_popup_filter);
+        View btnBudgetedCategory = popupView.findViewById(R.id.btn_popup_budgeted_category);
+        View sepBudgetedCategory = popupView.findViewById(R.id.sep_budgeted_category);
         View btnExport = popupView.findViewById(R.id.btn_popup_export_pdf);
         View btnCut = popupView.findViewById(R.id.btn_popup_cut);
         View btnCopy = popupView.findViewById(R.id.btn_popup_copy);
@@ -47,6 +49,13 @@ public class MenuBulkActionsHelper {
         List<Record> selectedRecords = new ArrayList<>();
         for (Record r : StateHelper.getActiveRecords(activity)) if (r.isSelected()) selectedRecords.add(r);
         boolean hasSelection = !selectedRecords.isEmpty();
+
+        if (btnBudgetedCategory != null) {
+            btnBudgetedCategory.setVisibility(hasSelection ? View.GONE : View.VISIBLE);
+        }
+        if (sepBudgetedCategory != null) {
+            sepBudgetedCategory.setVisibility(hasSelection ? View.GONE : View.VISIBLE);
+        }
 
         if (btnExport != null) {
             btnExport.setAlpha(hasSelection ? 1.0f : 0.4f);
@@ -75,6 +84,13 @@ public class MenuBulkActionsHelper {
             popupWindow.dismiss();
             FilterHelper.showCategoryFilterDialog(activity, activity.currentEditingAccount, (ImageView) anchor);
         });
+
+        if (!hasSelection && btnBudgetedCategory != null) {
+            ResponsiveUI.setupClickable(btnBudgetedCategory, false, () -> {
+                popupWindow.dismiss();
+                android.widget.Toast.makeText(activity, "Budgeted Category coming soon", android.widget.Toast.LENGTH_SHORT).show();
+            });
+        }
 
         if (hasSelection) {
             if (btnExport != null) {
