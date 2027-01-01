@@ -2,7 +2,6 @@ package com.example.notecalc.accounts.dialogs;
 
 import android.view.View;
 import android.widget.TextView;
-import android.widget.Toast;
 
 import com.example.notecalc.MainActivity;
 import com.example.notecalc.R;
