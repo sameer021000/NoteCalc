@@ -46,13 +46,9 @@ public class MutationEngine {
         for (Account lAcc : local.standaloneAccounts) {
             Account rAcc = findAccountInList(remote.standaloneAccounts, lAcc);
             if (rAcc == null) {
-                // Exists in Local, not in Remote
-                if (lAcc.getLastModified() > lastSyncTimestamp) {
-                    // Added locally after last sync -> Push it
-                    mergedStandalone.add(lAcc);
-                    needsPush = true;
-                }
-                // Else: Existed locally before last sync, but missing remotely -> Deleted remotely -> Drop it
+                // Exists in Local, not in Remote -> Keep and push (deletions use isDeleted tombstones)
+                mergedStandalone.add(lAcc);
+                needsPush = true;
             }
         }
         
@@ -98,11 +94,9 @@ public class MutationEngine {
         for (AccountGroup lGroup : local.groups) {
             AccountGroup rGroup = findGroup(remote.groups, lGroup);
             if (rGroup == null) {
-                // Exists in Local, not Remote
-                if (lGroup.getLastModified() > lastSyncTimestamp) {
-                    mergedGroups.add(lGroup);
-                    needsPush = true;
-                }
+                // Exists in Local, not Remote -> Keep and push (deletions use isDeleted tombstones)
+                mergedGroups.add(lGroup);
+                needsPush = true;
             }
         }
         
@@ -128,7 +122,7 @@ public class MutationEngine {
         }
         for (Account lAcc : localList) {
             if (findAccountInList(remoteList, lAcc) == null) {
-                if (lAcc.getLastModified() > lastSyncTimestamp) merged.add(lAcc);
+                merged.add(lAcc);
             }
         }
         return merged;
