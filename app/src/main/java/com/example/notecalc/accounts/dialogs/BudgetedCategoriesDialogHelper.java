@@ -9,6 +9,7 @@ import com.example.notecalc.R;
 import com.example.notecalc.accounts.models.Account;
 import com.example.notecalc.core.ui.CustomDialogBuilder;
 import com.example.notecalc.core.ui.ResponsiveUI;
+import com.example.notecalc.core.ui.ThemeManager;
 
 import java.util.Locale;
 
@@ -22,6 +23,12 @@ public class BudgetedCategoriesDialogHelper {
         CustomDialogBuilder dialogBuilder = new CustomDialogBuilder(activity, R.layout.dialog_budgeted_categories);
         View dialogView = dialogBuilder.getView();
         final androidx.appcompat.app.AlertDialog dialog = dialogBuilder.getDialog();
+
+        dialogView.setBackground(ResponsiveUI.createRoundedBg(
+                activity,
+                ThemeManager.getBgSecondaryColor(activity),
+                0, 0, 12f
+        ));
 
         TextView tvAccountName = dialogView.findViewById(R.id.tv_budgeted_account_name);
         TextView tvActualBalance = dialogView.findViewById(R.id.tv_budgeted_actual_balance);
@@ -42,8 +49,19 @@ public class BudgetedCategoriesDialogHelper {
         emptyStateLayout.setVisibility(View.VISIBLE);
         rvBudgetedCategories.setVisibility(View.GONE);
 
-        ResponsiveUI.setupClickable(btnClose, false, dialog::dismiss);
-        ResponsiveUI.setupClickable(btnAdd, false, () -> Toast.makeText(activity, "Add Budget coming soon", Toast.LENGTH_SHORT).show());
+        btnClose.setBackground(ResponsiveUI.createRoundedBg(
+                activity,
+                ThemeManager.getBgPrimaryColor(activity),
+                0, 0, 8f
+        ));
+        btnAdd.setBackground(ResponsiveUI.createRoundedBg(
+                activity,
+                ThemeManager.getBgPrimaryColor(activity),
+                0, 0, 8f
+        ));
+
+        ResponsiveUI.setupClickable(btnClose, true, dialog::dismiss);
+        ResponsiveUI.setupClickable(btnAdd, true, () -> Toast.makeText(activity, "Add Budget coming soon", Toast.LENGTH_SHORT).show());
 
         dialogBuilder.show();
     }
