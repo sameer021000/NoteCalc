@@ -43,9 +43,7 @@ public class BudgetedCategoriesDialogHelper {
         rvBudgetedCategories.setVisibility(View.GONE);
 
         ResponsiveUI.setupClickable(btnClose, false, dialog::dismiss);
-        ResponsiveUI.setupClickable(btnAdd, false, () -> {
-            Toast.makeText(activity, "Add Budget coming soon", Toast.LENGTH_SHORT).show();
-        });
+        ResponsiveUI.setupClickable(btnAdd, false, () -> Toast.makeText(activity, "Add Budget coming soon", Toast.LENGTH_SHORT).show());
 
         dialogBuilder.show();
     }
