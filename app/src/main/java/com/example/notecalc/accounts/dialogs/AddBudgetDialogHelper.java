@@ -61,6 +61,17 @@ public class AddBudgetDialogHelper {
         btnSave.setBackground(ResponsiveUI.createRoundedBg(
                 activity, ThemeManager.getBgPrimaryColor(activity), 0, 0, 8f));
 
+        spinnerCategory.setBackground(ResponsiveUI.createRoundedBg(
+                activity,
+                ThemeManager.getBgPrimaryColor(activity),
+                ThemeManager.getBorderColor(activity), 1, 8f
+        ));
+        spinnerCategory.setPopupBackgroundDrawable(ResponsiveUI.createRoundedBg(
+                activity,
+                ThemeManager.getBgSecondaryColor(activity),
+                ThemeManager.getBorderColor(activity), 1, 10f
+        ));
+
         String newCategoryOption = activity.getString(R.string.add_budget_new_category_option);
         Set<String> categorySet = new LinkedHashSet<>();
         if (account.getRecords() != null) {
@@ -70,15 +81,56 @@ public class AddBudgetDialogHelper {
                 }
             }
         }
-        List<String> categoryOptions = new ArrayList<>(categorySet);
+        List<String> categoryOptions = new ArrayList<>();
         categoryOptions.add(newCategoryOption);
+        categoryOptions.addAll(categorySet);
+
+        android.util.TypedValue accentTypedValue = new android.util.TypedValue();
+        activity.getTheme().resolveAttribute(R.attr.colorAccentPrimary, accentTypedValue, true);
+        final int accentColor = accentTypedValue.data;
+        final int primaryTextColor = activity.getColor(R.color.text_primary);
+        final float density = activity.getResources().getDisplayMetrics().density;
+        final int padH = (int) (14 * density);
+        final int padV = (int) (12 * density);
 
         ArrayAdapter<String> adapter = new ArrayAdapter<>(
                 activity,
                 android.R.layout.simple_spinner_item,
                 categoryOptions
-        );
-        adapter.setDropDownViewResource(android.R.layout.simple_spinner_dropdown_item);
+        ) {
+            @androidx.annotation.NonNull
+            @Override
+            public View getView(int position, View convertView, @androidx.annotation.NonNull android.view.ViewGroup parent) {
+                TextView tv = (TextView) super.getView(position, convertView, parent);
+                String item = getItem(position);
+                tv.setTextSize(14f);
+                tv.setPadding(padH, padV, padH, padV);
+                if (newCategoryOption.equals(item)) {
+                    tv.setTextColor(accentColor);
+                    tv.setTypeface(null, android.graphics.Typeface.BOLD);
+                } else {
+                    tv.setTextColor(primaryTextColor);
+                    tv.setTypeface(null, android.graphics.Typeface.NORMAL);
+                }
+                return tv;
+            }
+
+            @Override
+            public View getDropDownView(int position, View convertView, @androidx.annotation.NonNull android.view.ViewGroup parent) {
+                TextView tv = (TextView) super.getDropDownView(position, convertView, parent);
+                String item = getItem(position);
+                tv.setTextSize(14f);
+                tv.setPadding(padH, padV, padH, padV);
+                if (newCategoryOption.equals(item)) {
+                    tv.setTextColor(accentColor);
+                    tv.setTypeface(null, android.graphics.Typeface.BOLD);
+                } else {
+                    tv.setTextColor(primaryTextColor);
+                    tv.setTypeface(null, android.graphics.Typeface.NORMAL);
+                }
+                return tv;
+            }
+        };
         spinnerCategory.setAdapter(adapter);
 
         double availableBalance = account.calculateTotal();
