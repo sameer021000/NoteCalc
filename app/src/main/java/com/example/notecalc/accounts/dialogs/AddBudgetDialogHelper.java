@@ -74,18 +74,7 @@ public class AddBudgetDialogHelper {
 
         String selectCategoryPrompt = activity.getString(R.string.add_budget_select_category);
         String newCategoryOption = activity.getString(R.string.add_budget_new_category_option);
-        Set<String> categorySet = new LinkedHashSet<>();
-        if (account.getRecords() != null) {
-            for (Record r : account.getRecords()) {
-                if (r.getCategory() != null && !r.getCategory().trim().isEmpty()) {
-                    categorySet.add(r.getCategory().trim());
-                }
-            }
-        }
-        List<String> categoryOptions = new ArrayList<>();
-        categoryOptions.add(selectCategoryPrompt);
-        categoryOptions.add(newCategoryOption);
-        categoryOptions.addAll(categorySet);
+        List<String> categoryOptions = buildCategoryOptions(account, selectCategoryPrompt, newCategoryOption);
 
         final int primaryTextColor = activity.getColor(R.color.text_primary);
         final float density = activity.getResources().getDisplayMetrics().density;
@@ -127,7 +116,7 @@ public class AddBudgetDialogHelper {
                     tv.setBackground(ResponsiveUI.createRoundedBg(
                             activity,
                             ThemeManager.getBgSecondaryColor(activity),
-                            ThemeManager.getBorderColor(activity), 1, 6f
+                            ThemeManager.getSecondaryAccentColor(activity), 1, 6f
                     ));
                 } else {
                     tv.setTypeface(null, android.graphics.Typeface.NORMAL);
@@ -254,6 +243,22 @@ public class AddBudgetDialogHelper {
         });
 
         dialogBuilder.show();
+    }
+
+    private static List<String> buildCategoryOptions(Account account, String selectCategoryPrompt, String newCategoryOption) {
+        Set<String> categorySet = new LinkedHashSet<>();
+        if (account.getRecords() != null) {
+            for (Record r : account.getRecords()) {
+                if (r.getCategory() != null && !r.getCategory().trim().isEmpty()) {
+                    categorySet.add(r.getCategory().trim());
+                }
+            }
+        }
+        List<String> categoryOptions = new ArrayList<>();
+        categoryOptions.add(selectCategoryPrompt);
+        categoryOptions.add(newCategoryOption);
+        categoryOptions.addAll(categorySet);
+        return categoryOptions;
     }
 
     private static double calculateCategorySpent(Account account, String category) {
