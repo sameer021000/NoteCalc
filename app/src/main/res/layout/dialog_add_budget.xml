@@ -46,7 +46,7 @@
         android:padding="12dp"
         android:textSize="14sp"
         android:textColor="@color/text_primary"
-        android:textColorHint="@color/text_secondary"
+        android:textColorHint="@color/text_primary"
         android:background="?attr/colorBgPrimary"
         android:visibility="gone" />
 
@@ -71,7 +71,7 @@
         android:padding="12dp"
         android:textSize="15sp"
         android:textColor="@color/text_primary"
-        android:textColorHint="@color/text_secondary"
+        android:textColorHint="@color/text_primary"
         android:background="?attr/colorBgPrimary" />
 
     <!-- Live Preview Strip -->
