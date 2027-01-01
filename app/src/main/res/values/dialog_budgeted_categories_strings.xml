@@ -7,4 +7,19 @@
     <string name="budgeted_categories_empty_subtitle">Reserve money for specific categories so it isn\'t spent elsewhere.</string>
     <string name="budgeted_categories_add_button">+ Add Budget</string>
     <string name="budgeted_categories_close_button">Close</string>
+
+    <!-- Add Budget Dialog -->
+    <string name="add_budget_title">Add Category Budget</string>
+    <string name="add_budget_category_label">Category</string>
+    <string name="add_budget_new_category_option">+ New Category</string>
+    <string name="add_budget_new_category_hint">Enter category name</string>
+    <string name="add_budget_amount_label">Budget Amount</string>
+    <string name="add_budget_amount_hint">0.00</string>
+    <string name="add_budget_available_after">Available after:</string>
+    <string name="add_budget_already_spent">Already spent:</string>
+    <string name="add_budget_unfunded_warning">Exceeds available balance (unfunded allocation).</string>
+    <string name="add_budget_error_empty_category">Please select or enter a category.</string>
+    <string name="add_budget_error_invalid_amount">Please enter a valid amount greater than 0.</string>
+    <string name="add_budget_cancel_button">Cancel</string>
+    <string name="add_budget_save_button">Save</string>
 </resources>
