@@ -86,7 +86,7 @@ public class MenuBulkActionsHelper {
         if (!hasSelection && btnBudgetedCategory != null) {
             ResponsiveUI.setupClickable(btnBudgetedCategory, false, () -> {
                 popupWindow.dismiss();
-                android.widget.Toast.makeText(activity, "Budgeted Category coming soon", android.widget.Toast.LENGTH_SHORT).show();
+                com.example.notecalc.accounts.dialogs.BudgetedCategoriesDialogHelper.show(activity, activity.currentEditingAccount);
             });
         }
 
