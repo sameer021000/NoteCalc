@@ -9,16 +9,16 @@ public class MutationEngine {
     /**
      * Performs a two-way sync deep merge between Local and Remote storage.
      * It uses the lastSyncTimestamp to infer deletions without needing tombstones.
-     * 
+     *
      * @return true if the merged result is different from remote (needs push), false otherwise.
      */
     public static boolean mergeStorage(android.content.Context context, AppStorage local, AppStorage remote) {
         long lastSyncTimestamp = com.example.notecalc.sync.models.SyncConfig.getLastSyncTimestamp(context);
         boolean needsPush = false;
-        
+
         // 1. Merge Standalone Accounts
         List<Account> mergedStandalone = new java.util.ArrayList<>();
-        
+
         // Check remote standalone accounts
         for (Account rAcc : remote.standaloneAccounts) {
             Account lAcc = findAccountInList(local.standaloneAccounts, rAcc);
@@ -41,24 +41,20 @@ public class MutationEngine {
                 }
             }
         }
-        
+
         // Check local standalone accounts missing from remote
         for (Account lAcc : local.standaloneAccounts) {
             Account rAcc = findAccountInList(remote.standaloneAccounts, lAcc);
             if (rAcc == null) {
-                // Exists in Local, not in Remote
-                if (lAcc.getLastModified() > lastSyncTimestamp) {
-                    // Added locally after last sync -> Push it
-                    mergedStandalone.add(lAcc);
-                    needsPush = true;
-                }
-                // Else: Existed locally before last sync, but missing remotely -> Deleted remotely -> Drop it
+                // Exists in Local, not in Remote -> Keep and push (deletions use isDeleted tombstones)
+                mergedStandalone.add(lAcc);
+                needsPush = true;
             }
         }
-        
+
         // 2. Merge Groups
         List<AccountGroup> mergedGroups = new java.util.ArrayList<>();
-        
+
         for (AccountGroup rGroup : remote.groups) {
             AccountGroup lGroup = findGroup(local.groups, rGroup);
             if (lGroup != null) {
@@ -74,16 +70,16 @@ public class MutationEngine {
                 if (rGroup.getLastModified() > lGroup.getLastModified()) {
                     mergedGroup.updateLastModified(); // We'll just bump it
                 }
-                
+
                 // Merge accounts inside this group
                 List<Account> mergedAccounts = mergeAccountsList(lGroup.getAccounts(), rGroup.getAccounts(), lastSyncTimestamp);
                 mergedGroup.setAccounts(mergedAccounts);
-                
+
                 // Check if we need push (if local had newer stuff)
                 if (lGroup.getLastModified() > rGroup.getLastModified() || hasLocalNewerAccounts(lGroup.getAccounts(), rGroup.getAccounts())) {
                     needsPush = true;
                 }
-                
+
                 mergedGroups.add(mergedGroup);
             } else {
                 // Group exists in Remote, not Local
@@ -94,28 +90,26 @@ public class MutationEngine {
                 }
             }
         }
-        
+
         for (AccountGroup lGroup : local.groups) {
             AccountGroup rGroup = findGroup(remote.groups, lGroup);
             if (rGroup == null) {
-                // Exists in Local, not Remote
-                if (lGroup.getLastModified() > lastSyncTimestamp) {
-                    mergedGroups.add(lGroup);
-                    needsPush = true;
-                }
+                // Exists in Local, not Remote -> Keep and push (deletions use isDeleted tombstones)
+                mergedGroups.add(lGroup);
+                needsPush = true;
             }
         }
-        
+
         // Apply merged results back to local storage object
         local.standaloneAccounts.clear();
         local.standaloneAccounts.addAll(mergedStandalone);
-        
+
         local.groups.clear();
         local.groups.addAll(mergedGroups);
-        
+
         return needsPush;
     }
-    
+
     private static List<Account> mergeAccountsList(List<Account> localList, List<Account> remoteList, long lastSyncTimestamp) {
         List<Account> merged = new java.util.ArrayList<>();
         for (Account rAcc : remoteList) {
@@ -128,12 +122,12 @@ public class MutationEngine {
         }
         for (Account lAcc : localList) {
             if (findAccountInList(remoteList, lAcc) == null) {
-                if (lAcc.getLastModified() > lastSyncTimestamp) merged.add(lAcc);
+                merged.add(lAcc);
             }
         }
         return merged;
     }
-    
+
     private static boolean hasLocalNewerAccounts(List<Account> localList, List<Account> remoteList) {
         for (Account lAcc : localList) {
             Account rAcc = findAccountInList(remoteList, lAcc);
@@ -149,7 +143,7 @@ public class MutationEngine {
         }
         return null;
     }
-    
+
     private static AccountGroup findGroup(List<AccountGroup> groups, AccountGroup target) {
         for (AccountGroup g : groups) {
             if (g.getUid() != null && target.getUid() != null && g.getUid().equals(target.getUid())) return g;
@@ -157,7 +151,3 @@ public class MutationEngine {
         return null;
     }
 }
-
-
-
-
