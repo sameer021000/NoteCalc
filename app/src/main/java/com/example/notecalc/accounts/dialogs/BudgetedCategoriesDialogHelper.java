@@ -27,7 +27,7 @@ public class BudgetedCategoriesDialogHelper {
         dialogView.setBackground(ResponsiveUI.createRoundedBg(
                 activity,
                 ThemeManager.getBgSecondaryColor(activity),
-                0, 0, 12f
+                ThemeManager.getBorderColor(activity), 1, 12f
         ));
 
         TextView tvAccountName = dialogView.findViewById(R.id.tv_budgeted_account_name);
