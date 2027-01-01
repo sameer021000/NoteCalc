@@ -11,6 +11,7 @@
     <!-- Add Budget Dialog -->
     <string name="add_budget_title">Add Category Budget</string>
     <string name="add_budget_category_label">Category</string>
+    <string name="add_budget_select_category">Select Category</string>
     <string name="add_budget_new_category_option">+ New Category</string>
     <string name="add_budget_new_category_hint">Enter category name</string>
     <string name="add_budget_amount_label">Budget Amount</string>

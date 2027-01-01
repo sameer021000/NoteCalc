@@ -72,6 +72,7 @@ public class AddBudgetDialogHelper {
                 ThemeManager.getBorderColor(activity), 1, 10f
         ));
 
+        String selectCategoryPrompt = activity.getString(R.string.add_budget_select_category);
         String newCategoryOption = activity.getString(R.string.add_budget_new_category_option);
         Set<String> categorySet = new LinkedHashSet<>();
         if (account.getRecords() != null) {
@@ -82,6 +83,7 @@ public class AddBudgetDialogHelper {
             }
         }
         List<String> categoryOptions = new ArrayList<>();
+        categoryOptions.add(selectCategoryPrompt);
         categoryOptions.add(newCategoryOption);
         categoryOptions.addAll(categorySet);
 
@@ -89,6 +91,7 @@ public class AddBudgetDialogHelper {
         activity.getTheme().resolveAttribute(R.attr.colorAccentPrimary, accentTypedValue, true);
         final int accentColor = accentTypedValue.data;
         final int primaryTextColor = activity.getColor(R.color.text_primary);
+        final int secondaryTextColor = activity.getColor(R.color.text_secondary);
         final float density = activity.getResources().getDisplayMetrics().density;
         final int padH = (int) (14 * density);
         final int padV = (int) (12 * density);
@@ -105,7 +108,10 @@ public class AddBudgetDialogHelper {
                 String item = getItem(position);
                 tv.setTextSize(14f);
                 tv.setPadding(padH, padV, padH, padV);
-                if (newCategoryOption.equals(item)) {
+                if (selectCategoryPrompt.equals(item)) {
+                    tv.setTextColor(secondaryTextColor);
+                    tv.setTypeface(null, android.graphics.Typeface.NORMAL);
+                } else if (newCategoryOption.equals(item)) {
                     tv.setTextColor(accentColor);
                     tv.setTypeface(null, android.graphics.Typeface.BOLD);
                 } else {
@@ -117,7 +123,13 @@ public class AddBudgetDialogHelper {
 
             @Override
             public View getDropDownView(int position, View convertView, @androidx.annotation.NonNull android.view.ViewGroup parent) {
-                TextView tv = (TextView) super.getDropDownView(position, convertView, parent);
+                if (position == 0) {
+                    TextView hidden = new TextView(activity);
+                    hidden.setHeight(0);
+                    hidden.setVisibility(View.GONE);
+                    return hidden;
+                }
+                TextView tv = (TextView) super.getDropDownView(position, null, parent);
                 String item = getItem(position);
                 tv.setTextSize(14f);
                 tv.setPadding(padH, padV, padH, padV);
@@ -157,7 +169,7 @@ public class AddBudgetDialogHelper {
             tvWarning.setVisibility(enteredAmount > availableBalance ? View.VISIBLE : View.GONE);
 
             String selected = (String) spinnerCategory.getSelectedItem();
-            if (selected != null && !selected.equals(newCategoryOption)) {
+            if (selected != null && !selected.equals(selectCategoryPrompt) && !selected.equals(newCategoryOption)) {
                 double alreadySpent = calculateCategorySpent(account, selected);
                 if (alreadySpent > 0) {
                     tvSpentPreview.setVisibility(View.VISIBLE);
@@ -207,9 +219,14 @@ public class AddBudgetDialogHelper {
         ResponsiveUI.setupClickable(btnCancel, true, dialog::dismiss);
         ResponsiveUI.setupClickable(btnSave, true, () -> {
             String selected = (String) spinnerCategory.getSelectedItem();
-            String categoryName = (selected != null && selected.equals(newCategoryOption))
-                    ? etNewCategory.getText().toString().trim()
-                    : (selected != null ? selected : "");
+            String categoryName;
+            if (selected == null || selected.equals(selectCategoryPrompt)) {
+                categoryName = "";
+            } else if (selected.equals(newCategoryOption)) {
+                categoryName = etNewCategory.getText().toString().trim();
+            } else {
+                categoryName = selected;
+            }
 
             if (categoryName.isEmpty()) {
                 Toast.makeText(activity, R.string.add_budget_error_empty_category, Toast.LENGTH_SHORT).show();
