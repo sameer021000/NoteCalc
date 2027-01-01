@@ -22,7 +22,7 @@
         android:layout_marginTop="16dp"
         android:text="@string/add_budget_category_label"
         android:textSize="12sp"
-        android:textColor="@color/text_secondary" />
+        android:textColor="@color/text_primary" />
 
     <Spinner
         android:id="@+id/spinner_add_budget_category"
@@ -57,7 +57,7 @@
         android:layout_marginTop="14dp"
         android:text="@string/add_budget_amount_label"
         android:textSize="12sp"
-        android:textColor="@color/text_secondary" />
+        android:textColor="@color/text_primary" />
 
     <EditText
         android:id="@+id/et_add_budget_amount"

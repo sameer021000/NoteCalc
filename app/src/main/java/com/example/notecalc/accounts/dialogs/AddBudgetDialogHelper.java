@@ -87,14 +87,11 @@ public class AddBudgetDialogHelper {
         categoryOptions.add(newCategoryOption);
         categoryOptions.addAll(categorySet);
 
-        android.util.TypedValue accentTypedValue = new android.util.TypedValue();
-        activity.getTheme().resolveAttribute(R.attr.colorAccentPrimary, accentTypedValue, true);
-        final int accentColor = accentTypedValue.data;
         final int primaryTextColor = activity.getColor(R.color.text_primary);
-        final int secondaryTextColor = activity.getColor(R.color.text_secondary);
         final float density = activity.getResources().getDisplayMetrics().density;
         final int padH = (int) (14 * density);
         final int padV = (int) (12 * density);
+        final boolean[] isNewCategoryMode = {false};
 
         ArrayAdapter<String> adapter = new ArrayAdapter<>(
                 activity,
@@ -105,19 +102,10 @@ public class AddBudgetDialogHelper {
             @Override
             public View getView(int position, View convertView, @androidx.annotation.NonNull android.view.ViewGroup parent) {
                 TextView tv = (TextView) super.getView(position, convertView, parent);
-                String item = getItem(position);
                 tv.setTextSize(14f);
                 tv.setPadding(padH, padV, padH, padV);
-                if (selectCategoryPrompt.equals(item)) {
-                    tv.setTextColor(secondaryTextColor);
-                    tv.setTypeface(null, android.graphics.Typeface.NORMAL);
-                } else if (newCategoryOption.equals(item)) {
-                    tv.setTextColor(accentColor);
-                    tv.setTypeface(null, android.graphics.Typeface.BOLD);
-                } else {
-                    tv.setTextColor(primaryTextColor);
-                    tv.setTypeface(null, android.graphics.Typeface.NORMAL);
-                }
+                tv.setTextColor(primaryTextColor);
+                tv.setTypeface(null, android.graphics.Typeface.NORMAL);
                 return tv;
             }
 
@@ -133,12 +121,17 @@ public class AddBudgetDialogHelper {
                 String item = getItem(position);
                 tv.setTextSize(14f);
                 tv.setPadding(padH, padV, padH, padV);
+                tv.setTextColor(primaryTextColor);
                 if (newCategoryOption.equals(item)) {
-                    tv.setTextColor(accentColor);
                     tv.setTypeface(null, android.graphics.Typeface.BOLD);
+                    tv.setBackground(ResponsiveUI.createRoundedBg(
+                            activity,
+                            ThemeManager.getBgSecondaryColor(activity),
+                            ThemeManager.getBorderColor(activity), 1, 6f
+                    ));
                 } else {
-                    tv.setTextColor(primaryTextColor);
                     tv.setTypeface(null, android.graphics.Typeface.NORMAL);
+                    tv.setBackground(null);
                 }
                 return tv;
             }
@@ -191,12 +184,20 @@ public class AddBudgetDialogHelper {
             @Override
             public void onItemSelected(AdapterView<?> parent, View view, int position, long id) {
                 String selected = categoryOptions.get(position);
-                etNewCategory.setVisibility(selected.equals(newCategoryOption) ? View.VISIBLE : View.GONE);
+                if (selected.equals(newCategoryOption)) {
+                    isNewCategoryMode[0] = true;
+                    etNewCategory.setVisibility(View.VISIBLE);
+                    spinnerCategory.setSelection(0, false);
+                } else if (!selected.equals(selectCategoryPrompt)) {
+                    isNewCategoryMode[0] = false;
+                    etNewCategory.setVisibility(View.GONE);
+                }
                 updatePreview.run();
             }
 
             @Override
             public void onNothingSelected(AdapterView<?> parent) {
+                isNewCategoryMode[0] = false;
                 etNewCategory.setVisibility(View.GONE);
             }
         });
@@ -220,10 +221,10 @@ public class AddBudgetDialogHelper {
         ResponsiveUI.setupClickable(btnSave, true, () -> {
             String selected = (String) spinnerCategory.getSelectedItem();
             String categoryName;
-            if (selected == null || selected.equals(selectCategoryPrompt)) {
-                categoryName = "";
-            } else if (selected.equals(newCategoryOption)) {
+            if (isNewCategoryMode[0]) {
                 categoryName = etNewCategory.getText().toString().trim();
+            } else if (selected == null || selected.equals(selectCategoryPrompt)) {
+                categoryName = "";
             } else {
                 categoryName = selected;
             }
