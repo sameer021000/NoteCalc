@@ -50,7 +50,11 @@ public class MenuBulkActionsHelper {
         for (Record r : StateHelper.getActiveRecords(activity)) if (r.isSelected()) selectedRecords.add(r);
         boolean hasSelection = !selectedRecords.isEmpty();
 
-        if (btnBudgetedCategory != null) {
+        boolean isArchived = activity.currentEditingAccount != null && activity.currentEditingAccount.isArchived();
+        if (isArchived) {
+            if (btnBudgetedCategory != null) btnBudgetedCategory.setVisibility(View.GONE);
+            if (sepBudgetedCategory != null) sepBudgetedCategory.setVisibility(View.GONE);
+        } else if (btnBudgetedCategory != null) {
             btnBudgetedCategory.setAlpha(hasSelection ? 0.4f : 1.0f);
             btnBudgetedCategory.setEnabled(!hasSelection);
         }
