@@ -205,7 +205,7 @@ public class AddBudgetDialogHelper {
                     double spent = calculateCategorySpent(account, selected);
                     String spentStr = formatAmount(spent);
                     etAmount.setHint(spentStr);
-                    if (preselectedCategory != null && selected.equalsIgnoreCase(preselectedCategory) && prefilledAmount != null) {
+                    if (selected.equalsIgnoreCase(preselectedCategory) && prefilledAmount != null) {
                         String preStr = formatAmount(prefilledAmount);
                         etAmount.setText(preStr);
                         etAmount.setSelection(preStr.length());
@@ -305,6 +305,10 @@ public class AddBudgetDialogHelper {
 
             account.setCategoryBudget(categoryName, amount);
             com.example.notecalc.storage.core.StorageHelper.saveAppStorage(activity, activity.appStorage);
+            com.example.notecalc.dashboard.DashboardHelper.refreshDashboardList(activity);
+            if (activity.currentEditingAccount != null) {
+                com.example.notecalc.editor.ui.EditorUIHelper.populateRecordsList(activity);
+            }
             Toast.makeText(activity, "Budget saved: " + categoryName + " (" + String.format(Locale.getDefault(), "%.2f", amount) + ")", Toast.LENGTH_SHORT).show();
             if (onSaved != null) {
                 onSaved.run();

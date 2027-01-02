@@ -65,7 +65,10 @@ public class EditorUIHelper {
         if (activity.currentEditingAccount != null && activity.currentEditingAccount.getRecords() != null) {
             for (Record r : activity.currentEditingAccount.getRecords()) totalExpenses += r.getAmount();
         }
-        return totalBudget - totalExpenses;
+        double reserved = activity.currentEditingAccount != null
+                ? activity.currentEditingAccount.calculateReservedCategoryBudgets()
+                : 0.0;
+        return totalBudget - totalExpenses - reserved;
     }
 
     public static int getNewOriginalIndex(MainActivity activity) {

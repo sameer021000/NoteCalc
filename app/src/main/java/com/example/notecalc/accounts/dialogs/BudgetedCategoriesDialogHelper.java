@@ -66,7 +66,7 @@ public class BudgetedCategoriesDialogHelper {
                 emptyStateLayout.setVisibility(View.GONE);
                 rvBudgetedCategories.setVisibility(View.VISIBLE);
                 List<Map.Entry<String, Double>> entries = new ArrayList<>(budgets.entrySet());
-                rvBudgetedCategories.setAdapter(new RecyclerView.Adapter<RecyclerView.ViewHolder>() {
+                rvBudgetedCategories.setAdapter(new RecyclerView.Adapter<>() {
                     @NonNull
                     @Override
                     public RecyclerView.ViewHolder onCreateViewHolder(@NonNull ViewGroup parent, int viewType) {
