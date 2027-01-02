@@ -204,97 +204,28 @@ public class BudgetedCategoriesDialogHelper {
     }
 
     private static void showDeleteConfirmation(MainActivity activity, String category, double budgeted, double spent, double remaining, Runnable onConfirm) {
-        float density = activity.getResources().getDisplayMetrics().density;
-        int pad = (int) (20 * density);
+        CustomDialogBuilder dialogBuilder = new CustomDialogBuilder(activity, R.layout.dialog_delete_category_budget);
+        View dialogView = dialogBuilder.getView();
+        final androidx.appcompat.app.AlertDialog confirmDialog = dialogBuilder.getDialog();
 
-        LinearLayout container = new LinearLayout(activity);
-        container.setOrientation(LinearLayout.VERTICAL);
-        container.setPadding(pad, pad, pad, pad);
-        container.setBackground(ResponsiveUI.createRoundedBg(
+        dialogView.setBackground(ResponsiveUI.createRoundedBg(
                 activity,
                 ThemeManager.getBgSecondaryColor(activity),
-                ThemeManager.getBorderColor(activity), 1, 12f));
+                ThemeManager.getBorderColor(activity), 1, 12f
+        ));
 
-        TextView tvTitle = new TextView(activity);
-        tvTitle.setText(R.string.budgeted_categories_delete_title);
-        tvTitle.setTextSize(18f);
-        tvTitle.setTypeface(null, android.graphics.Typeface.BOLD);
-        tvTitle.setTextColor(activity.getColor(R.color.text_primary));
+        TextView tvMsg = dialogView.findViewById(R.id.tv_delete_cat_budget_message);
+        TextView tvDetails = dialogView.findViewById(R.id.tv_delete_cat_budget_details);
+        View btnCancel = dialogView.findViewById(R.id.btn_delete_cat_budget_cancel);
+        View btnDelete = dialogView.findViewById(R.id.btn_delete_cat_budget_confirm);
 
-        TextView tvMsg = new TextView(activity);
         tvMsg.setText(activity.getString(R.string.budgeted_categories_delete_message, category));
-        tvMsg.setTextSize(14f);
-        tvMsg.setTextColor(activity.getColor(R.color.text_secondary));
-        LinearLayout.LayoutParams msgLp = new LinearLayout.LayoutParams(
-                ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT);
-        msgLp.topMargin = (int) (10 * density);
-        tvMsg.setLayoutParams(msgLp);
-
-        TextView tvDetails = new TextView(activity);
         tvDetails.setText(activity.getString(R.string.budgeted_categories_delete_details, budgeted, spent, remaining));
-        tvDetails.setTextSize(12f);
-        tvDetails.setTypeface(null, android.graphics.Typeface.BOLD);
-        tvDetails.setTextColor(activity.getColor(R.color.text_primary));
-        LinearLayout.LayoutParams detailsLp = new LinearLayout.LayoutParams(
-                ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT);
-        detailsLp.topMargin = (int) (8 * density);
-        tvDetails.setLayoutParams(detailsLp);
 
-        TextView tvNote = new TextView(activity);
-        tvNote.setText(R.string.budgeted_categories_delete_note);
-        tvNote.setTextSize(12f);
-        tvNote.setTextColor(activity.getColor(R.color.text_tertiary));
-        LinearLayout.LayoutParams noteLp = new LinearLayout.LayoutParams(
-                ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT);
-        noteLp.topMargin = (int) (6 * density);
-        tvNote.setLayoutParams(noteLp);
-
-        LinearLayout btnRow = new LinearLayout(activity);
-        btnRow.setOrientation(LinearLayout.HORIZONTAL);
-        btnRow.setGravity(Gravity.END);
-        LinearLayout.LayoutParams rowLp = new LinearLayout.LayoutParams(
-                ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT);
-        rowLp.topMargin = (int) (18 * density);
-        btnRow.setLayoutParams(rowLp);
-
-        int btnPadH = (int) (18 * density);
-        int btnPadV = (int) (10 * density);
-
-        TextView btnCancel = new TextView(activity);
-        btnCancel.setText(R.string.budgeted_categories_delete_cancel);
-        btnCancel.setTextSize(14f);
-        btnCancel.setTextColor(activity.getColor(R.color.text_primary));
-        btnCancel.setPadding(btnPadH, btnPadV, btnPadH, btnPadV);
         btnCancel.setBackground(ResponsiveUI.createRoundedBg(
                 activity, ThemeManager.getBgPrimaryColor(activity), 0, 0, 8f));
-
-        TextView btnDelete = new TextView(activity);
-        btnDelete.setText(R.string.budgeted_categories_delete_confirm);
-        btnDelete.setTextSize(14f);
-        btnDelete.setTypeface(null, android.graphics.Typeface.BOLD);
-        btnDelete.setTextColor(activity.getColor(R.color.error_red));
-        btnDelete.setPadding(btnPadH, btnPadV, btnPadH, btnPadV);
-        LinearLayout.LayoutParams delLp = new LinearLayout.LayoutParams(
-                ViewGroup.LayoutParams.WRAP_CONTENT, ViewGroup.LayoutParams.WRAP_CONTENT);
-        delLp.setMarginStart((int) (8 * density));
-        btnDelete.setLayoutParams(delLp);
         btnDelete.setBackground(ResponsiveUI.createRoundedBg(
                 activity, ThemeManager.getBgPrimaryColor(activity), 0, 0, 8f));
-
-        btnRow.addView(btnCancel);
-        btnRow.addView(btnDelete);
-        container.addView(tvTitle);
-        container.addView(tvMsg);
-        container.addView(tvDetails);
-        container.addView(tvNote);
-        container.addView(btnRow);
-
-        androidx.appcompat.app.AlertDialog confirmDialog = new androidx.appcompat.app.AlertDialog.Builder(activity, R.style.CustomDialogTheme)
-                .setView(container)
-                .create();
-        if (confirmDialog.getWindow() != null) {
-            confirmDialog.getWindow().setBackgroundDrawableResource(android.R.color.transparent);
-        }
 
         ResponsiveUI.setupClickable(btnCancel, true, confirmDialog::dismiss);
         ResponsiveUI.setupClickable(btnDelete, true, () -> {
@@ -302,6 +233,6 @@ public class BudgetedCategoriesDialogHelper {
             onConfirm.run();
         });
 
-        confirmDialog.show();
+        dialogBuilder.show();
     }
 }
