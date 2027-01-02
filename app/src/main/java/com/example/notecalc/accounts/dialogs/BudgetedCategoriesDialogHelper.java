@@ -49,7 +49,8 @@ public class BudgetedCategoriesDialogHelper {
         tvAccountName.setText(account.getTitle());
         rvBudgetedCategories.setLayoutManager(new LinearLayoutManager(activity));
 
-        Runnable refreshView = () -> {
+        final Runnable[] refreshHolder = new Runnable[1];
+        refreshHolder[0] = () -> {
             double totalBudget = account.hasBudget() ? account.calculateTotalBudget() : 0.0;
             double actualBalance = totalBudget - account.calculateTotal();
             double availableBalance = actualBalance - account.calculateReservedCategoryBudgets();
@@ -118,6 +119,8 @@ public class BudgetedCategoriesDialogHelper {
                         tv2.setText(String.format(Locale.getDefault(),
                                 "Budget: %.2f  |  Spent: %.2f  |  Left: %.2f",
                                 budgeted, spent, remaining));
+                        holder.itemView.setOnClickListener(v ->
+                                AddBudgetDialogHelper.show(activity, account, cat, budgeted, refreshHolder[0]));
                     }
 
                     @Override
@@ -128,7 +131,7 @@ public class BudgetedCategoriesDialogHelper {
             }
         };
 
-        refreshView.run();
+        refreshHolder[0].run();
 
         btnClose.setBackground(ResponsiveUI.createRoundedBg(
                 activity,
@@ -142,7 +145,7 @@ public class BudgetedCategoriesDialogHelper {
         ));
 
         ResponsiveUI.setupClickable(btnClose, true, dialog::dismiss);
-        ResponsiveUI.setupClickable(btnAdd, true, () -> AddBudgetDialogHelper.show(activity, account, refreshView));
+        ResponsiveUI.setupClickable(btnAdd, true, () -> AddBudgetDialogHelper.show(activity, account, refreshHolder[0]));
 
         dialogBuilder.show();
     }

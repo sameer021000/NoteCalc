@@ -29,6 +29,10 @@ import java.util.Set;
 public class AddBudgetDialogHelper {
 
     public static void show(MainActivity activity, Account account, Runnable onSaved) {
+        show(activity, account, null, null, onSaved);
+    }
+
+    public static void show(MainActivity activity, Account account, String preselectedCategory, Double prefilledAmount, Runnable onSaved) {
         if (activity == null || account == null) {
             return;
         }
@@ -161,15 +165,26 @@ public class AddBudgetDialogHelper {
                 tvSpentPreview.setVisibility(View.GONE);
             }
 
-            double y = isExistingCategory ? (enteredAmount - alreadySpent) : enteredAmount;
+            double y = isExistingCategory ? Math.max(0.0, enteredAmount - alreadySpent) : enteredAmount;
             double z = availableBalance - y;
-            tvAvailablePreview.setText(String.format(
-                    Locale.getDefault(),
-                    "%.2f - %.2f = %.2f",
-                    availableBalance,
-                    y,
-                    z
-            ));
+            if (isExistingCategory) {
+                tvAvailablePreview.setText(String.format(
+                        Locale.getDefault(),
+                        "%s - (%s - %s) = %s",
+                        formatAmount(availableBalance),
+                        formatAmount(enteredAmount),
+                        formatAmount(alreadySpent),
+                        formatAmount(z)
+                ));
+            } else {
+                tvAvailablePreview.setText(String.format(
+                        Locale.getDefault(),
+                        "%s - %s = %s",
+                        formatAmount(availableBalance),
+                        formatAmount(y),
+                        formatAmount(z)
+                ));
+            }
 
             tvWarning.setVisibility(y > availableBalance ? View.VISIBLE : View.GONE);
         };
@@ -188,12 +203,27 @@ public class AddBudgetDialogHelper {
                     isNewCategoryMode[0] = false;
                     etNewCategory.setVisibility(View.GONE);
                     double spent = calculateCategorySpent(account, selected);
-                    String spentStr = String.format(Locale.getDefault(), "%.2f", spent);
+                    String spentStr = formatAmount(spent);
                     etAmount.setHint(spentStr);
-                    etAmount.setText(spentStr);
-                    etAmount.setSelection(spentStr.length());
+                    if (preselectedCategory != null && selected.equalsIgnoreCase(preselectedCategory) && prefilledAmount != null) {
+                        String preStr = formatAmount(prefilledAmount);
+                        etAmount.setText(preStr);
+                        etAmount.setSelection(preStr.length());
+                    } else {
+                        etAmount.setText(spentStr);
+                        etAmount.setSelection(spentStr.length());
+                    }
                 }
-                updatePreview.run();
+                if (preselectedCategory != null) {
+            for (int i = 0; i < categoryOptions.size(); i++) {
+                if (categoryOptions.get(i).equalsIgnoreCase(preselectedCategory)) {
+                    spinnerCategory.setSelection(i);
+                    break;
+                }
+            }
+        }
+
+        updatePreview.run();
             }
 
             @Override
@@ -209,12 +239,30 @@ public class AddBudgetDialogHelper {
 
             @Override
             public void onTextChanged(CharSequence s, int start, int before, int count) {
-                updatePreview.run();
+                if (preselectedCategory != null) {
+            for (int i = 0; i < categoryOptions.size(); i++) {
+                if (categoryOptions.get(i).equalsIgnoreCase(preselectedCategory)) {
+                    spinnerCategory.setSelection(i);
+                    break;
+                }
+            }
+        }
+
+        updatePreview.run();
             }
 
             @Override
             public void afterTextChanged(Editable s) {}
         });
+
+        if (preselectedCategory != null) {
+            for (int i = 0; i < categoryOptions.size(); i++) {
+                if (categoryOptions.get(i).equalsIgnoreCase(preselectedCategory)) {
+                    spinnerCategory.setSelection(i);
+                    break;
+                }
+            }
+        }
 
         updatePreview.run();
 
@@ -281,6 +329,13 @@ public class AddBudgetDialogHelper {
         categoryOptions.add(newCategoryOption);
         categoryOptions.addAll(categorySet);
         return categoryOptions;
+    }
+
+    private static String formatAmount(double val) {
+        if (Math.abs(val - Math.rint(val)) < 1e-9) {
+            return String.valueOf((long) Math.rint(val));
+        }
+        return String.format(Locale.getDefault(), "%.2f", val);
     }
 
     private static double calculateCategorySpent(Account account, String category) {
