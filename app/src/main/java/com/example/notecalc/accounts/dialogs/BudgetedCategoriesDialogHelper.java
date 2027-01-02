@@ -161,8 +161,10 @@ public class BudgetedCategoriesDialogHelper {
                         holder.itemView.setOnClickListener(v ->
                                 AddBudgetDialogHelper.show(activity, account, cat, budgeted, refreshHolder[0]));
 
+                        final double finalSpent = spent;
                         View btnDelete = holder.itemView.findViewById(android.R.id.button1);
-                        ResponsiveUI.setupClickable(btnDelete, true, () -> showDeleteConfirmation(activity, account, cat, () -> {
+                        ResponsiveUI.setupClickable(btnDelete, true, () -> showDeleteConfirmation(
+                                activity, cat, budgeted, finalSpent, remaining, () -> {
                             account.removeCategoryBudget(cat);
                             StorageHelper.saveAppStorage(activity, activity.appStorage);
                             refreshHolder[0].run();
@@ -201,7 +203,7 @@ public class BudgetedCategoriesDialogHelper {
         dialogBuilder.show();
     }
 
-    private static void showDeleteConfirmation(MainActivity activity, Account account, String category, Runnable onConfirm) {
+    private static void showDeleteConfirmation(MainActivity activity, String category, double budgeted, double spent, double remaining, Runnable onConfirm) {
         float density = activity.getResources().getDisplayMetrics().density;
         int pad = (int) (20 * density);
 
@@ -214,19 +216,38 @@ public class BudgetedCategoriesDialogHelper {
                 ThemeManager.getBorderColor(activity), 1, 12f));
 
         TextView tvTitle = new TextView(activity);
-        tvTitle.setText("Delete Category Budget");
+        tvTitle.setText(R.string.budgeted_categories_delete_title);
         tvTitle.setTextSize(18f);
         tvTitle.setTypeface(null, android.graphics.Typeface.BOLD);
         tvTitle.setTextColor(activity.getColor(R.color.text_primary));
 
         TextView tvMsg = new TextView(activity);
-        tvMsg.setText("Remove the allotted budget for \"" + category + "\"? Your category and its expense records will not be deleted.");
+        tvMsg.setText(activity.getString(R.string.budgeted_categories_delete_message, category));
         tvMsg.setTextSize(14f);
         tvMsg.setTextColor(activity.getColor(R.color.text_secondary));
         LinearLayout.LayoutParams msgLp = new LinearLayout.LayoutParams(
                 ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT);
         msgLp.topMargin = (int) (10 * density);
         tvMsg.setLayoutParams(msgLp);
+
+        TextView tvDetails = new TextView(activity);
+        tvDetails.setText(activity.getString(R.string.budgeted_categories_delete_details, budgeted, spent, remaining));
+        tvDetails.setTextSize(12f);
+        tvDetails.setTypeface(null, android.graphics.Typeface.BOLD);
+        tvDetails.setTextColor(activity.getColor(R.color.text_primary));
+        LinearLayout.LayoutParams detailsLp = new LinearLayout.LayoutParams(
+                ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT);
+        detailsLp.topMargin = (int) (8 * density);
+        tvDetails.setLayoutParams(detailsLp);
+
+        TextView tvNote = new TextView(activity);
+        tvNote.setText(R.string.budgeted_categories_delete_note);
+        tvNote.setTextSize(12f);
+        tvNote.setTextColor(activity.getColor(R.color.text_tertiary));
+        LinearLayout.LayoutParams noteLp = new LinearLayout.LayoutParams(
+                ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT);
+        noteLp.topMargin = (int) (6 * density);
+        tvNote.setLayoutParams(noteLp);
 
         LinearLayout btnRow = new LinearLayout(activity);
         btnRow.setOrientation(LinearLayout.HORIZONTAL);
@@ -240,7 +261,7 @@ public class BudgetedCategoriesDialogHelper {
         int btnPadV = (int) (10 * density);
 
         TextView btnCancel = new TextView(activity);
-        btnCancel.setText("Cancel");
+        btnCancel.setText(R.string.budgeted_categories_delete_cancel);
         btnCancel.setTextSize(14f);
         btnCancel.setTextColor(activity.getColor(R.color.text_primary));
         btnCancel.setPadding(btnPadH, btnPadV, btnPadH, btnPadV);
@@ -248,7 +269,7 @@ public class BudgetedCategoriesDialogHelper {
                 activity, ThemeManager.getBgPrimaryColor(activity), 0, 0, 8f));
 
         TextView btnDelete = new TextView(activity);
-        btnDelete.setText("Delete");
+        btnDelete.setText(R.string.budgeted_categories_delete_confirm);
         btnDelete.setTextSize(14f);
         btnDelete.setTypeface(null, android.graphics.Typeface.BOLD);
         btnDelete.setTextColor(activity.getColor(R.color.error_red));
@@ -264,6 +285,8 @@ public class BudgetedCategoriesDialogHelper {
         btnRow.addView(btnDelete);
         container.addView(tvTitle);
         container.addView(tvMsg);
+        container.addView(tvDetails);
+        container.addView(tvNote);
         container.addView(btnRow);
 
         androidx.appcompat.app.AlertDialog confirmDialog = new androidx.appcompat.app.AlertDialog.Builder(activity, R.style.CustomDialogTheme)
