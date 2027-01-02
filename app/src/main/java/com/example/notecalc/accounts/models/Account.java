@@ -173,6 +173,13 @@ public class Account {
         this.lastModified = System.currentTimeMillis();
     }
 
+    public void removeCategoryBudget(String category) {
+        if (category == null || category.trim().isEmpty() || categoryBudgets == null) return;
+        if (categoryBudgets.remove(category.trim()) != null) {
+            this.lastModified = System.currentTimeMillis();
+        }
+    }
+
     /**
      * Returns the sum of unspent reserved amounts (budget - alreadySpent, clamped to >= 0)
      * across all configured category budgets.
