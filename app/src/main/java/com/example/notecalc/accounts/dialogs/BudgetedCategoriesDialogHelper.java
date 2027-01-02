@@ -89,7 +89,7 @@ public class BudgetedCategoriesDialogHelper {
                         row.setPadding(pad, pad, pad, pad);
                         RecyclerView.LayoutParams lp = new RecyclerView.LayoutParams(
                                 ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT);
-                        lp.bottomMargin = (int) (8 * density);
+                        lp.bottomMargin = (int) (4 * density);
                         row.setLayoutParams(lp);
                         row.setBackground(ResponsiveUI.createRoundedBg(
                                 activity, ThemeManager.getBgPrimaryColor(activity),
