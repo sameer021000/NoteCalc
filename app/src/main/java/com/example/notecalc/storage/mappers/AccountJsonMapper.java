@@ -5,7 +5,10 @@ import org.json.JSONArray;
 import org.json.JSONException;
 import org.json.JSONObject;
 import java.util.ArrayList;
+import java.util.Iterator;
+import java.util.LinkedHashMap;
 import java.util.List;
+import java.util.Map;
 
 public class AccountJsonMapper {
 
@@ -30,6 +33,14 @@ public class AccountJsonMapper {
             budgetArray.put(RecordJsonMapper.toJSONObject(record));
         }
         obj.put("budgetRecords", budgetArray);
+
+        if (!account.getCategoryBudgets().isEmpty()) {
+            JSONObject catBudgetsObj = new JSONObject();
+            for (Map.Entry<String, Double> entry : account.getCategoryBudgets().entrySet()) {
+                catBudgetsObj.put(entry.getKey(), entry.getValue());
+            }
+            obj.put("categoryBudgets", catBudgetsObj);
+        }
 
         return obj;
     }
@@ -56,6 +67,18 @@ public class AccountJsonMapper {
             }
         }
         Account acc = new Account(title, records, lastModified, pinned, hasBudget, budgetRecords);
+        if (obj.has("categoryBudgets")) {
+            JSONObject catBudgetsObj = obj.optJSONObject("categoryBudgets");
+            if (catBudgetsObj != null) {
+                Map<String, Double> catBudgets = new LinkedHashMap<>();
+                Iterator<String> keys = catBudgetsObj.keys();
+                while (keys.hasNext()) {
+                    String key = keys.next();
+                    catBudgets.put(key, catBudgetsObj.optDouble(key, 0.0));
+                }
+                acc.setCategoryBudgets(catBudgets);
+            }
+        }
         acc.setUid(obj.optString("uid", title));
         acc.setArchived(isArchived);
         acc.setDeleted(isDeleted);

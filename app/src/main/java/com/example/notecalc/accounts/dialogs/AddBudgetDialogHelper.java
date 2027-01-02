@@ -116,7 +116,7 @@ public class AddBudgetDialogHelper {
                     tv.setBackground(ResponsiveUI.createRoundedBg(
                             activity,
                             ThemeManager.getBgSecondaryColor(activity),
-                            ThemeManager.getSecondaryAccentColor(activity), 1, 6f
+                            ThemeManager.getPrimaryAccentColor(activity), 1, 6f
                     ));
                 } else {
                     tv.setTypeface(null, android.graphics.Typeface.NORMAL);
