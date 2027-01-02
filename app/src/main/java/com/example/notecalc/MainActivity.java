@@ -82,11 +82,11 @@ public class MainActivity extends AppCompatActivity {
 
 
     // Dashboard sort state: 0 = Title, 1 = Total Spending, 2 = Latest Modified
-    public int dashboardSortMode = 0;
-    public boolean dashboardSortAscending = true;
+    public int dashboardSortMode = 2;
+    public boolean dashboardSortAscending = false;
 
-    public int archivedDashboardSortMode = 0;
-    public boolean archivedDashboardSortAscending = true;
+    public int archivedDashboardSortMode = 2;
+    public boolean archivedDashboardSortAscending = false;
     public boolean archivedGroupSortAscending = true;
 
     // Editor record search query (persists while in editor, reset on openEditor)
