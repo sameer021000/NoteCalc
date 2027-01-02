@@ -78,7 +78,7 @@ public class AddBudgetDialogHelper {
 
         String selectCategoryPrompt = activity.getString(R.string.add_budget_select_category);
         String newCategoryOption = activity.getString(R.string.add_budget_new_category_option);
-        List<String> categoryOptions = buildCategoryOptions(account, selectCategoryPrompt, newCategoryOption);
+        List<String> categoryOptions = buildCategoryOptions(account, selectCategoryPrompt, newCategoryOption, preselectedCategory);
 
         final int primaryTextColor = activity.getColor(R.color.text_primary);
         final float density = activity.getResources().getDisplayMetrics().density;
@@ -325,12 +325,21 @@ public class AddBudgetDialogHelper {
         dialogBuilder.show();
     }
 
-    private static List<String> buildCategoryOptions(Account account, String selectCategoryPrompt, String newCategoryOption) {
+    private static List<String> buildCategoryOptions(Account account, String selectCategoryPrompt, String newCategoryOption, String preselectedCategory) {
+        Set<String> alreadyBudgeted = new java.util.HashSet<>();
+        for (String key : account.getCategoryBudgets().keySet()) {
+            alreadyBudgeted.add(key.trim().toLowerCase(Locale.getDefault()));
+        }
+
         Set<String> categorySet = new LinkedHashSet<>();
         if (account.getRecords() != null) {
             for (Record r : account.getRecords()) {
                 if (r.getCategory() != null && !r.getCategory().trim().isEmpty()) {
-                    categorySet.add(r.getCategory().trim());
+                    String cat = r.getCategory().trim();
+                    boolean isPreselected = preselectedCategory != null && cat.equalsIgnoreCase(preselectedCategory);
+                    if (isPreselected || !alreadyBudgeted.contains(cat.toLowerCase(Locale.getDefault()))) {
+                        categorySet.add(cat);
+                    }
                 }
             }
         }
