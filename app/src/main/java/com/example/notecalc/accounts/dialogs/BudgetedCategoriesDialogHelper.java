@@ -1,9 +1,12 @@
 package com.example.notecalc.accounts.dialogs;
 
+import android.view.Gravity;
 import android.view.View;
 import android.view.ViewGroup;
+import android.widget.ImageView;
 import android.widget.LinearLayout;
 import android.widget.TextView;
+import android.widget.Toast;
 import androidx.annotation.NonNull;
 import androidx.recyclerview.widget.LinearLayoutManager;
 import androidx.recyclerview.widget.RecyclerView;
@@ -14,7 +17,10 @@ import com.example.notecalc.accounts.models.Account;
 import com.example.notecalc.core.ui.CustomDialogBuilder;
 import com.example.notecalc.core.ui.ResponsiveUI;
 import com.example.notecalc.core.ui.ThemeManager;
+import com.example.notecalc.dashboard.DashboardHelper;
+import com.example.notecalc.editor.ui.EditorUIHelper;
 import com.example.notecalc.records.models.Record;
+import com.example.notecalc.storage.core.StorageHelper;
 
 import java.util.ArrayList;
 import java.util.List;
@@ -83,7 +89,8 @@ public class BudgetedCategoriesDialogHelper {
                     @Override
                     public RecyclerView.ViewHolder onCreateViewHolder(@NonNull ViewGroup parent, int viewType) {
                         LinearLayout row = new LinearLayout(activity);
-                        row.setOrientation(LinearLayout.VERTICAL);
+                        row.setOrientation(LinearLayout.HORIZONTAL);
+                        row.setGravity(Gravity.CENTER_VERTICAL);
                         float density = activity.getResources().getDisplayMetrics().density;
                         int pad = (int) (12 * density);
                         row.setPadding(pad, pad, pad, pad);
@@ -94,6 +101,12 @@ public class BudgetedCategoriesDialogHelper {
                         row.setBackground(ResponsiveUI.createRoundedBg(
                                 activity, ThemeManager.getBgPrimaryColor(activity),
                                 ThemeManager.getBorderColor(activity), 1, 8f));
+
+                        LinearLayout textCol = new LinearLayout(activity);
+                        textCol.setOrientation(LinearLayout.VERTICAL);
+                        LinearLayout.LayoutParams textLp = new LinearLayout.LayoutParams(
+                                0, ViewGroup.LayoutParams.WRAP_CONTENT, 1f);
+                        textCol.setLayoutParams(textLp);
 
                         TextView tvTitle = new TextView(activity);
                         tvTitle.setId(android.R.id.text1);
@@ -106,8 +119,22 @@ public class BudgetedCategoriesDialogHelper {
                         tvSub.setTextSize(12f);
                         tvSub.setTextColor(activity.getColor(R.color.text_tertiary));
 
-                        row.addView(tvTitle);
-                        row.addView(tvSub);
+                        textCol.addView(tvTitle);
+                        textCol.addView(tvSub);
+
+                        ImageView btnDelete = new ImageView(activity);
+                        btnDelete.setId(android.R.id.button1);
+                        int iconSize = (int) (32 * density);
+                        int iconPad = (int) (6 * density);
+                        LinearLayout.LayoutParams iconLp = new LinearLayout.LayoutParams(iconSize, iconSize);
+                        iconLp.setMarginStart((int) (8 * density));
+                        btnDelete.setLayoutParams(iconLp);
+                        btnDelete.setPadding(iconPad, iconPad, iconPad, iconPad);
+                        btnDelete.setImageResource(android.R.drawable.ic_menu_delete);
+                        btnDelete.setColorFilter(activity.getColor(R.color.error_red));
+
+                        row.addView(textCol);
+                        row.addView(btnDelete);
                         return new RecyclerView.ViewHolder(row) {};
                     }
 
@@ -133,6 +160,18 @@ public class BudgetedCategoriesDialogHelper {
                                 budgeted, spent, remaining));
                         holder.itemView.setOnClickListener(v ->
                                 AddBudgetDialogHelper.show(activity, account, cat, budgeted, refreshHolder[0]));
+
+                        View btnDelete = holder.itemView.findViewById(android.R.id.button1);
+                        ResponsiveUI.setupClickable(btnDelete, true, () -> showDeleteConfirmation(activity, account, cat, () -> {
+                            account.removeCategoryBudget(cat);
+                            StorageHelper.saveAppStorage(activity, activity.appStorage);
+                            refreshHolder[0].run();
+                            DashboardHelper.refreshDashboardList(activity);
+                            if (activity.currentEditingAccount != null) {
+                                EditorUIHelper.populateRecordsList(activity);
+                            }
+                            Toast.makeText(activity, "Budget removed for " + cat, Toast.LENGTH_SHORT).show();
+                        }));
                     }
 
                     @Override
@@ -160,5 +199,86 @@ public class BudgetedCategoriesDialogHelper {
         ResponsiveUI.setupClickable(btnAdd, true, () -> AddBudgetDialogHelper.show(activity, account, refreshHolder[0]));
 
         dialogBuilder.show();
+    }
+
+    private static void showDeleteConfirmation(MainActivity activity, Account account, String category, Runnable onConfirm) {
+        float density = activity.getResources().getDisplayMetrics().density;
+        int pad = (int) (20 * density);
+
+        LinearLayout container = new LinearLayout(activity);
+        container.setOrientation(LinearLayout.VERTICAL);
+        container.setPadding(pad, pad, pad, pad);
+        container.setBackground(ResponsiveUI.createRoundedBg(
+                activity,
+                ThemeManager.getBgSecondaryColor(activity),
+                ThemeManager.getBorderColor(activity), 1, 12f));
+
+        TextView tvTitle = new TextView(activity);
+        tvTitle.setText("Delete Category Budget");
+        tvTitle.setTextSize(18f);
+        tvTitle.setTypeface(null, android.graphics.Typeface.BOLD);
+        tvTitle.setTextColor(activity.getColor(R.color.text_primary));
+
+        TextView tvMsg = new TextView(activity);
+        tvMsg.setText("Remove the allotted budget for \"" + category + "\"? Your category and its expense records will not be deleted.");
+        tvMsg.setTextSize(14f);
+        tvMsg.setTextColor(activity.getColor(R.color.text_secondary));
+        LinearLayout.LayoutParams msgLp = new LinearLayout.LayoutParams(
+                ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT);
+        msgLp.topMargin = (int) (10 * density);
+        tvMsg.setLayoutParams(msgLp);
+
+        LinearLayout btnRow = new LinearLayout(activity);
+        btnRow.setOrientation(LinearLayout.HORIZONTAL);
+        btnRow.setGravity(Gravity.END);
+        LinearLayout.LayoutParams rowLp = new LinearLayout.LayoutParams(
+                ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT);
+        rowLp.topMargin = (int) (18 * density);
+        btnRow.setLayoutParams(rowLp);
+
+        int btnPadH = (int) (18 * density);
+        int btnPadV = (int) (10 * density);
+
+        TextView btnCancel = new TextView(activity);
+        btnCancel.setText("Cancel");
+        btnCancel.setTextSize(14f);
+        btnCancel.setTextColor(activity.getColor(R.color.text_primary));
+        btnCancel.setPadding(btnPadH, btnPadV, btnPadH, btnPadV);
+        btnCancel.setBackground(ResponsiveUI.createRoundedBg(
+                activity, ThemeManager.getBgPrimaryColor(activity), 0, 0, 8f));
+
+        TextView btnDelete = new TextView(activity);
+        btnDelete.setText("Delete");
+        btnDelete.setTextSize(14f);
+        btnDelete.setTypeface(null, android.graphics.Typeface.BOLD);
+        btnDelete.setTextColor(activity.getColor(R.color.error_red));
+        btnDelete.setPadding(btnPadH, btnPadV, btnPadH, btnPadV);
+        LinearLayout.LayoutParams delLp = new LinearLayout.LayoutParams(
+                ViewGroup.LayoutParams.WRAP_CONTENT, ViewGroup.LayoutParams.WRAP_CONTENT);
+        delLp.setMarginStart((int) (8 * density));
+        btnDelete.setLayoutParams(delLp);
+        btnDelete.setBackground(ResponsiveUI.createRoundedBg(
+                activity, ThemeManager.getBgPrimaryColor(activity), 0, 0, 8f));
+
+        btnRow.addView(btnCancel);
+        btnRow.addView(btnDelete);
+        container.addView(tvTitle);
+        container.addView(tvMsg);
+        container.addView(btnRow);
+
+        androidx.appcompat.app.AlertDialog confirmDialog = new androidx.appcompat.app.AlertDialog.Builder(activity, R.style.CustomDialogTheme)
+                .setView(container)
+                .create();
+        if (confirmDialog.getWindow() != null) {
+            confirmDialog.getWindow().setBackgroundDrawableResource(android.R.color.transparent);
+        }
+
+        ResponsiveUI.setupClickable(btnCancel, true, confirmDialog::dismiss);
+        ResponsiveUI.setupClickable(btnDelete, true, () -> {
+            confirmDialog.dismiss();
+            onConfirm.run();
+        });
+
+        confirmDialog.show();
     }
 }
