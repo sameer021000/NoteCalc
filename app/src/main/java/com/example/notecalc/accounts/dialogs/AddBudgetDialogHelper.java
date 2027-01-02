@@ -127,7 +127,9 @@ public class AddBudgetDialogHelper {
         };
         spinnerCategory.setAdapter(adapter);
 
-        double availableBalance = account.calculateTotal();
+        double availableBalance = (account.hasBudget() ? account.calculateTotalBudget() : 0.0)
+                - account.calculateTotal()
+                - account.calculateReservedCategoryBudgets();
 
         Runnable updatePreview = () -> {
             double enteredAmount = 0.0;
@@ -140,33 +142,36 @@ public class AddBudgetDialogHelper {
                 }
             }
 
-            double availableAfter = Math.max(0.0, availableBalance - enteredAmount);
-            tvAvailablePreview.setText(String.format(
-                    Locale.getDefault(),
-                    "%s %.2f",
-                    activity.getString(R.string.add_budget_available_after),
-                    availableAfter
-            ));
-
-            tvWarning.setVisibility(enteredAmount > availableBalance ? View.VISIBLE : View.GONE);
-
             String selected = (String) spinnerCategory.getSelectedItem();
-            if (selected != null && !selected.equals(selectCategoryPrompt) && !selected.equals(newCategoryOption)) {
-                double alreadySpent = calculateCategorySpent(account, selected);
-                if (alreadySpent > 0) {
-                    tvSpentPreview.setVisibility(View.VISIBLE);
-                    tvSpentPreview.setText(String.format(
-                            Locale.getDefault(),
-                            "%s %.2f",
-                            activity.getString(R.string.add_budget_already_spent),
-                            alreadySpent
-                    ));
-                } else {
-                    tvSpentPreview.setVisibility(View.GONE);
-                }
+            boolean isExistingCategory = !isNewCategoryMode[0]
+                    && selected != null
+                    && !selected.equals(selectCategoryPrompt)
+                    && !selected.equals(newCategoryOption);
+
+            double alreadySpent = isExistingCategory ? calculateCategorySpent(account, selected) : 0.0;
+            if (isExistingCategory) {
+                tvSpentPreview.setVisibility(View.VISIBLE);
+                tvSpentPreview.setText(String.format(
+                        Locale.getDefault(),
+                        "%s %.2f",
+                        activity.getString(R.string.add_budget_already_spent),
+                        alreadySpent
+                ));
             } else {
                 tvSpentPreview.setVisibility(View.GONE);
             }
+
+            double y = isExistingCategory ? (enteredAmount - alreadySpent) : enteredAmount;
+            double z = availableBalance - y;
+            tvAvailablePreview.setText(String.format(
+                    Locale.getDefault(),
+                    "%.2f - %.2f = %.2f",
+                    availableBalance,
+                    y,
+                    z
+            ));
+
+            tvWarning.setVisibility(y > availableBalance ? View.VISIBLE : View.GONE);
         };
 
         spinnerCategory.setOnItemSelectedListener(new AdapterView.OnItemSelectedListener() {
@@ -177,9 +182,16 @@ public class AddBudgetDialogHelper {
                     isNewCategoryMode[0] = true;
                     etNewCategory.setVisibility(View.VISIBLE);
                     spinnerCategory.setSelection(0, false);
+                    etAmount.setText("");
+                    etAmount.setHint(R.string.add_budget_amount_hint);
                 } else if (!selected.equals(selectCategoryPrompt)) {
                     isNewCategoryMode[0] = false;
                     etNewCategory.setVisibility(View.GONE);
+                    double spent = calculateCategorySpent(account, selected);
+                    String spentStr = String.format(Locale.getDefault(), "%.2f", spent);
+                    etAmount.setHint(spentStr);
+                    etAmount.setText(spentStr);
+                    etAmount.setSelection(spentStr.length());
                 }
                 updatePreview.run();
             }
@@ -235,6 +247,16 @@ public class AddBudgetDialogHelper {
                 return;
             }
 
+            if (!isNewCategoryMode[0]) {
+                double alreadySpent = calculateCategorySpent(account, categoryName);
+                if (amount < alreadySpent) {
+                    Toast.makeText(activity, "Budget amount cannot be less than already spent (" + String.format(Locale.getDefault(), "%.2f", alreadySpent) + ")", Toast.LENGTH_SHORT).show();
+                    return;
+                }
+            }
+
+            account.setCategoryBudget(categoryName, amount);
+            com.example.notecalc.storage.core.StorageHelper.saveAppStorage(activity, activity.appStorage);
             Toast.makeText(activity, "Budget saved: " + categoryName + " (" + String.format(Locale.getDefault(), "%.2f", amount) + ")", Toast.LENGTH_SHORT).show();
             if (onSaved != null) {
                 onSaved.run();
@@ -266,9 +288,7 @@ public class AddBudgetDialogHelper {
         if (account.getRecords() != null) {
             for (Record r : account.getRecords()) {
                 if (r.getCategory() != null && r.getCategory().trim().equalsIgnoreCase(category)) {
-                    if (r.getAmount() < 0) {
-                        spent += Math.abs(r.getAmount());
-                    }
+                    spent += Math.abs(r.getAmount());
                 }
             }
         }

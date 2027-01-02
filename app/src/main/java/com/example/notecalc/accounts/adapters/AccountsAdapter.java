@@ -99,7 +99,7 @@ import android.graphics.Color;
                 accHolder.tvTitle.setText(title);
                 double expenses = account.calculateTotal();
                 double budget = account.hasBudget() ? account.calculateTotalBudget() : 0.0;
-                double balance = budget - expenses;
+                double balance = budget - expenses - account.calculateReservedCategoryBudgets();
                 int itemsSize = account.getRecords().size();
 
                 String budgetStr;
