@@ -46,7 +46,7 @@
                 android:layout_height="wrap_content"
                 android:text="@string/budgeted_categories_actual_balance"
                 android:textSize="11sp"
-                android:textColor="@color/text_secondary" />
+                android:textColor="@color/text_tertiary" />
 
             <TextView
                 android:id="@+id/tv_budgeted_actual_balance"
@@ -70,7 +70,7 @@
                 android:layout_height="wrap_content"
                 android:text="@string/budgeted_categories_available_balance"
                 android:textSize="11sp"
-                android:textColor="@color/text_secondary" />
+                android:textColor="@color/text_tertiary" />
 
             <TextView
                 android:id="@+id/tv_budgeted_available_balance"
@@ -79,7 +79,7 @@
                 android:layout_marginTop="2dp"
                 android:textSize="15sp"
                 android:textStyle="bold"
-                android:textColor="?attr/colorAccentPrimary" />
+                android:textColor="@color/text_primary" />
         </LinearLayout>
     </LinearLayout>
 

@@ -51,14 +51,26 @@ public class BudgetedCategoriesDialogHelper {
 
         final Runnable[] refreshHolder = new Runnable[1];
         refreshHolder[0] = () -> {
-            double totalBudget = account.hasBudget() ? account.calculateTotalBudget() : 0.0;
-            double actualBalance = totalBudget - account.calculateTotal();
-            double availableBalance = actualBalance - account.calculateReservedCategoryBudgets();
-
-            tvActualBalance.setText(String.format(Locale.getDefault(), "%.2f", actualBalance));
-            tvAvailableBalance.setText(String.format(Locale.getDefault(), "%.2f", availableBalance));
-
             Map<String, Double> budgets = account.getCategoryBudgets();
+            double allottedBudget = 0.0;
+            double availableAllottedBudget = 0.0;
+            for (Map.Entry<String, Double> entry : budgets.entrySet()) {
+                String cat = entry.getKey();
+                double budgeted = entry.getValue() != null ? entry.getValue() : 0.0;
+                double spent = 0.0;
+                if (account.getRecords() != null) {
+                    for (Record r : account.getRecords()) {
+                        if (r.getCategory() != null && r.getCategory().trim().equalsIgnoreCase(cat)) {
+                            spent += Math.abs(r.getAmount());
+                        }
+                    }
+                }
+                allottedBudget += budgeted;
+                availableAllottedBudget += (budgeted - spent);
+            }
+
+            tvActualBalance.setText(String.format(Locale.getDefault(), "%.2f", allottedBudget));
+            tvAvailableBalance.setText(String.format(Locale.getDefault(), "%.2f", availableAllottedBudget));
             if (budgets.isEmpty()) {
                 emptyStateLayout.setVisibility(View.VISIBLE);
                 rvBudgetedCategories.setVisibility(View.GONE);
@@ -92,7 +104,7 @@ public class BudgetedCategoriesDialogHelper {
                         TextView tvSub = new TextView(activity);
                         tvSub.setId(android.R.id.text2);
                         tvSub.setTextSize(12f);
-                        tvSub.setTextColor(activity.getColor(R.color.text_secondary));
+                        tvSub.setTextColor(activity.getColor(R.color.text_tertiary));
 
                         row.addView(tvTitle);
                         row.addView(tvSub);

@@ -1,8 +1,8 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
     <string name="budgeted_categories_title">Budgeted Categories</string>
-    <string name="budgeted_categories_actual_balance">Actual Balance</string>
-    <string name="budgeted_categories_available_balance">Available</string>
+    <string name="budgeted_categories_actual_balance">Allotted Budget</string>
+    <string name="budgeted_categories_available_balance">Available Allotted Budget</string>
     <string name="budgeted_categories_empty_title">No budgeted categories yet</string>
     <string name="budgeted_categories_empty_subtitle">Reserve money for specific categories so it isn\'t spent elsewhere.</string>
     <string name="budgeted_categories_add_button">+ Add Budget</string>
