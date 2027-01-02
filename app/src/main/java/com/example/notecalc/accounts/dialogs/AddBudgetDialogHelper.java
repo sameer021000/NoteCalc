@@ -131,9 +131,15 @@ public class AddBudgetDialogHelper {
         };
         spinnerCategory.setAdapter(adapter);
 
+        double existingReservedForSelected = 0.0;
+        if (preselectedCategory != null && prefilledAmount != null) {
+            double spentForSelected = calculateCategorySpent(account, preselectedCategory);
+            existingReservedForSelected = Math.max(0.0, prefilledAmount - spentForSelected);
+        }
         double availableBalance = (account.hasBudget() ? account.calculateTotalBudget() : 0.0)
                 - account.calculateTotal()
-                - account.calculateReservedCategoryBudgets();
+                - account.calculateReservedCategoryBudgets()
+                + existingReservedForSelected;
 
         Runnable updatePreview = () -> {
             double enteredAmount = 0.0;
