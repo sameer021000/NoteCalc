@@ -336,7 +336,7 @@ public class AddBudgetDialogHelper {
             for (Record r : account.getRecords()) {
                 if (r.getCategory() != null && !r.getCategory().trim().isEmpty()) {
                     String cat = r.getCategory().trim();
-                    boolean isPreselected = preselectedCategory != null && cat.equalsIgnoreCase(preselectedCategory);
+                    boolean isPreselected = cat.equalsIgnoreCase(preselectedCategory);
                     if (isPreselected || !alreadyBudgeted.contains(cat.toLowerCase(Locale.getDefault()))) {
                         categorySet.add(cat);
                     }
