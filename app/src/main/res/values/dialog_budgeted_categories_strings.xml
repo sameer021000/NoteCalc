@@ -5,7 +5,7 @@
     <string name="budgeted_categories_available_balance">Available Allotted Budget</string>
     <string name="budgeted_categories_delete_title">Delete Category Budget</string>
     <string name="budgeted_categories_delete_message">Remove the allotted budget for \"%1$s\"?</string>
-    <string name="budgeted_categories_delete_details">Budget: %1$.2f  |  Spent: %2$.2f  |  Left: %3$.2f</string>
+    <string name="budgeted_categories_delete_details">Budget: %1$s  |  Spent: %2$s  |  Left: %3$s</string>
     <string name="budgeted_categories_delete_note">Your category and its expense records will not be deleted.</string>
     <string name="budgeted_categories_delete_cancel">Cancel</string>
     <string name="budgeted_categories_delete_confirm">Delete</string>

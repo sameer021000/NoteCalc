@@ -156,8 +156,8 @@ public class BudgetedCategoriesDialogHelper {
                         TextView tv2 = holder.itemView.findViewById(android.R.id.text2);
                         tv1.setText(cat);
                         tv2.setText(String.format(Locale.getDefault(),
-                                "Budget: %.2f  |  Spent: %.2f  |  Left: %.2f",
-                                budgeted, spent, remaining));
+                                "Budget: %s  |  Spent: %s  |  Left: %s",
+                                formatAmount(budgeted), formatAmount(spent), formatAmount(remaining)));
                         holder.itemView.setOnClickListener(v ->
                                 AddBudgetDialogHelper.show(activity, account, cat, budgeted, refreshHolder[0]));
 
@@ -220,7 +220,8 @@ public class BudgetedCategoriesDialogHelper {
         View btnDelete = dialogView.findViewById(R.id.btn_delete_cat_budget_confirm);
 
         tvMsg.setText(activity.getString(R.string.budgeted_categories_delete_message, category));
-        tvDetails.setText(activity.getString(R.string.budgeted_categories_delete_details, budgeted, spent, remaining));
+        tvDetails.setText(activity.getString(R.string.budgeted_categories_delete_details,
+                formatAmount(budgeted), formatAmount(spent), formatAmount(remaining)));
 
         btnCancel.setBackground(ResponsiveUI.createRoundedBg(
                 activity, ThemeManager.getBgPrimaryColor(activity), 0, 0, 8f));
@@ -234,5 +235,12 @@ public class BudgetedCategoriesDialogHelper {
         });
 
         dialogBuilder.show();
+    }
+
+    private static String formatAmount(double val) {
+        if (Math.abs(val - Math.rint(val)) < 1e-9) {
+            return String.valueOf((long) Math.rint(val));
+        }
+        return String.format(Locale.getDefault(), "%.2f", val);
     }
 }
